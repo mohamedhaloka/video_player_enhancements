@@ -67,7 +67,8 @@ class OfflineQueueInterceptor extends Interceptor {
   ) async {
     final connectivity = await Connectivity().checkConnectivity();
 
-    if (connectivity == ConnectivityResult.none &&
+    if ((!connectivity.contains(ConnectivityResult.wifi) &&
+            !connectivity.contains(ConnectivityResult.mobile)) ||
         methodsToQueue.contains(options.method)) {
       final req = OfflineRequest(
         method: options.method,
@@ -95,7 +96,7 @@ class OfflineQueueInterceptor extends Interceptor {
 
   Future<void> replayQueuedRequests() async {
     final connectivity = await Connectivity().checkConnectivity();
-    if (!connectivity.contains(ConnectivityResult.wifi) ||
+    if (!connectivity.contains(ConnectivityResult.wifi) &&
         !connectivity.contains(ConnectivityResult.mobile)) {
       return;
     }

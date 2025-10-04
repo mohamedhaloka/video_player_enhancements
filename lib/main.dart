@@ -8,6 +8,8 @@ import 'package:video_player/video_player.dart';
 import 'dio_interceptor.dart';
 
 void main() {
+  WidgetsFlutterBinding.ensureInitialized();
+
   List<OfflineRequest> inMemoryQueue = [];
 
   final dio = Dio();
@@ -23,7 +25,8 @@ void main() {
   dio.interceptors.add(interceptor);
 
   Connectivity().onConnectivityChanged.listen((status) {
-    if (status != ConnectivityResult.none) {
+    if (status.contains(ConnectivityResult.wifi) ||
+        status.contains(ConnectivityResult.mobile)) {
       interceptor.replayQueuedRequests();
     }
   });
@@ -77,6 +80,7 @@ class _VideoTrackingPageState extends State<VideoTrackingPage> {
       }
 
       if (!_completedPrinted && progress >= 0.8) {
+        log('get here');
         if (_isPositionsListValid(_positions)) {
           _completedPrinted = true;
           log('call request');
